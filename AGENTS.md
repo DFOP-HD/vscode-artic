@@ -656,6 +656,11 @@ the full LSP suite re-run, so it is its own task.
   detection silently never ran. Both look exactly like discovery bugs. Wrap it:
   `lsp::FileUri(uri).path()`. Note `path()` borrows from the object, so the `FileUri` has to
   outlive the use.
+- **`-static-libgcc -static-libstdc++` do not make a MinGW binary portable.** `libwinpthread-1.dll`
+  stays dynamic, so a `buildGcc` server failed to load with no MinGW on `PATH` — a VSIX from
+  `install.ps1` worked on the machine that built it and nowhere else. `artic-lsp/CMakeLists.txt`
+  adds `-static` under `if(MINGW)`. Check with `ldd artic-lsp/buildGcc/bin/artic-lsp.exe`:
+  only Windows system DLLs may appear.
 - `artic-lsp/src/main.cpp` ignores `argv`; the extension still passes `--lsp`, which is a no-op.
 - `libartic` exports `ENABLE_LSP` as a **PUBLIC** compile definition, so it leaks to every
   consumer of the library, including the `artic` executable.

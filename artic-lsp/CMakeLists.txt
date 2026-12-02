@@ -78,6 +78,11 @@ check_linker_flag(CXX "-static-libgcc;-static-libstdc++" HAVE_STATIC_GNU_RUNTIME
 if(HAVE_STATIC_GNU_RUNTIME)
     target_link_options(artic-lsp PRIVATE -static-libgcc -static-libstdc++)
 endif()
+# MinGW also links libwinpthread-1.dll, which the flags above do not cover; without
+# this the server fails to load on a machine with no MinGW on PATH.
+if(MINGW)
+    target_link_options(artic-lsp PRIVATE -static)
+endif()
 
 target_link_libraries(artic-lsp PUBLIC
     libartic
