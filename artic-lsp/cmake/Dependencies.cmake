@@ -24,17 +24,10 @@ function(fetch_thorin)
     set(CMAKE_DISABLE_FIND_PACKAGE_shady TRUE)
     set(CMAKE_DISABLE_FIND_PACKAGE_nlohmann_json TRUE)
 
-    # NOTE: Using fork of thorin util clang compile fix is merged upstream
-
-    # FetchContent_Declare(
-    #     thorin
-    #     GIT_REPOSITORY https://github.com/AnyDSL/thorin.git
-    #     GIT_TAG d60f0e31e70270bb1242d12c050563d0befa8ad2 # master as of 09.01.2026
-    # )
     FetchContent_Declare(
         thorin
-        GIT_REPOSITORY https://github.com/TimGrun/thorin.git
-        GIT_TAG ae4b94570e6fa5f564d02eb7ebecd6be6fd64ee8
+        GIT_REPOSITORY https://github.com/AnyDSL/thorin.git
+        GIT_TAG 91e09ed34a896a65af6cb60521fd5337d55e6825 # master as of 30.11.2026
     )
     FetchContent_MakeAvailable(thorin)
 

@@ -119,7 +119,7 @@
   "devDependencies": {
     "@types/node": "^18.0.0",
     "@types/vscode": "^1.75.0",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.27.2",
     "typescript": "^4.9.0"
   },
@@ -128,7 +128,10 @@
   },
   "overrides": {
     "vscode-languageclient": {
-      "minimatch": "^10.2.6"
+      "minimatch": "^11.0.8"
+    },
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
     }
   },
   "files": [

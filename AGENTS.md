@@ -402,13 +402,27 @@ before applying:
 - What is actually in place:
 
   ```json
-  "overrides": { "vscode-languageclient": { "minimatch": "^10.2.6" } }
+  "overrides": {
+    "vscode-languageclient": { "minimatch": "^11.0.8" },
+    "@vscode/vsce": { "minimatch": "^11.0.8" }
+  }
   ```
 
-  `vscode-languageclient@8` only ever calls `new minimatch.Minimatch(pattern, opts)`, which
-  `minimatch@10` still exports, and `minimatch@10` depends on the patched `brace-expansion@5`.
-  This keeps the client at v8 and the engine floor at `^1.75.0`.
-- **`--target=node16` in `esbuild-base` is load-bearing.** `minimatch@10`/`brace-expansion@5`
+  This keeps the client at v8 and the engine floor at `^1.75.0`. `minimatch@11` is the only
+  patched line (10.2.6 is the last 10.x), and it depends on the patched `brace-expansion@5`.
+- **That override is only safe while three client features stay off.** `minimatch@11` removed
+  `Minimatch#makeRe()`, and `vscode-languageclient@8` calls it in `fileOperations.js`,
+  `diagnostic.js` and `notebook.js` (all under `lib/common/`). None runs today, because the
+  server declares no `workspace.fileOperations`, no `diagnosticProvider` and no
+  `notebookDocumentSync`. **Adding any of them, e.g. pull diagnostics or `willRename`,
+  throws `makeRe is not a function` when the client registers the feature.** Re-solve the
+  override before adding one.
+- The `@vscode/vsce` entry exists because every vsce up to 4.1.1 depends on `minimatch@10`.
+  vsce only calls the `minimatch(path, pattern, opts)` function, which v11 keeps; verified by
+  `npm run package` producing the same file list.
+- **Dev tooling needs Node >= 22.** `@vscode/vsce@4` and `@azure/identity` declare it, so
+  `npm ci` on Node 20 prints `EBADENGINE`. CI uses 22. The shipped bundle is unaffected.
+- **`--target=node16` in `esbuild-base` is load-bearing.** `minimatch@11`/`brace-expansion@5`
   declare `engines.node >= 20`, but we still support VS Code 1.75 (Electron 19 / Node 16).
   esbuild downlevels the syntax; drop the target and the bundle can break on older VS Code.
 - After any dependency change, re-verify: `npm run compile`, `npx vsce package`, and
@@ -642,6 +656,11 @@ the full LSP suite re-run, so it is its own task.
   detection silently never ran. Both look exactly like discovery bugs. Wrap it:
   `lsp::FileUri(uri).path()`. Note `path()` borrows from the object, so the `FileUri` has to
   outlive the use.
+- **`-static-libgcc -static-libstdc++` do not make a MinGW binary portable.** `libwinpthread-1.dll`
+  stays dynamic, so a `buildGcc` server failed to load with no MinGW on `PATH` — a VSIX from
+  `install.ps1` worked on the machine that built it and nowhere else. `artic-lsp/CMakeLists.txt`
+  adds `-static` under `if(MINGW)`. Check with `ldd artic-lsp/buildGcc/bin/artic-lsp.exe`:
+  only Windows system DLLs may appear.
 - `artic-lsp/src/main.cpp` ignores `argv`; the extension still passes `--lsp`, which is a no-op.
 - `libartic` exports `ENABLE_LSP` as a **PUBLIC** compile definition, so it leaks to every
   consumer of the library, including the `artic` executable.
